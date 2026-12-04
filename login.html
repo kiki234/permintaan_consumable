@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - Permintaan Barang PGN Solution</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      background: linear-gradient(160deg, #e0f2fe 0%, #f0f9ff 55%, #bae6fd 100%);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 text-slate-800">
+
+  <div class="w-full max-w-sm bg-white rounded-3xl shadow-xl border border-sky-100 p-6">
+    <!-- Logo PGN Solution Kecil di Atas Menu Login -->
+    <div class="flex flex-col items-center text-center mb-5">
+      <div class="h-10 flex items-center justify-center mb-2">
+        <img
+          src="logo-pgn.jpg"
+          alt="PGN Solution"
+          class="h-8 w-auto object-contain"
+          onerror="this.style.display='none'; document.getElementById('fallback-logo').classList.remove('hidden');"
+        />
+        <div id="fallback-logo" class="hidden flex items-baseline gap-1 select-none">
+          <span class="text-xl font-black tracking-tight text-sky-600">pgn</span>
+          <span class="text-[11px] font-bold tracking-wider text-slate-500 uppercase">solution</span>
+        </div>
+      </div>
+      <h1 class="text-base font-bold text-sky-950">Sistem Permintaan Barang</h1>
+      <p class="text-xs text-slate-500 mt-0.5">Silakan masuk menggunakan akun Anda</p>
+    </div>
+
+    <!-- Alert Error -->
+    <div id="login-error" class="hidden mb-4 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl px-3 py-2.5 flex items-center gap-2">
+      <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+      <span id="login-error-msg">Username atau password salah.</span>
+    </div>
+
+    <!-- Form Login -->
+    <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Username</label>
+        <div class="relative">
+          <i data-lucide="user" class="w-4 h-4 text-sky-400 absolute left-3.5 top-3"></i>
+          <input
+            type="text"
+            id="username"
+            required
+            placeholder="user atau admin"
+            class="w-full pl-10 pr-3 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400 focus:bg-white"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+        <div class="relative">
+          <i data-lucide="lock" class="w-4 h-4 text-sky-400 absolute left-3.5 top-3"></i>
+          <input
+            type="password"
+            id="password"
+            required
+            placeholder="••••••••"
+            class="w-full pl-10 pr-3 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400 focus:bg-white"
+          />
+        </div>
+      </div>
+
+      <button
+        type="submit"
+        class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm shadow-md shadow-sky-200 flex items-center justify-center gap-2 transition"
+      >
+        <i data-lucide="log-in" class="w-4 h-4"></i>
+        Masuk
+      </button>
+    </form>
+
+    <!-- Info Akun Bawaan -->
+    <div class="mt-5 pt-4 border-t border-sky-100 text-[11px] text-slate-500 space-y-1 bg-sky-50/60 rounded-2xl p-3">
+      <div class="font-semibold text-sky-800">Hak Akses Akun:</div>
+      <div>• <strong>user</strong> / <code class="bg-white px-1.5 py-0.5 rounded border border-sky-100">user123</code> — Entry, Export Excel & Riwayat</div>
+      <div>• <strong>admin</strong> / <code class="bg-white px-1.5 py-0.5 rounded border border-sky-100">admin123</code> — Akses Penuh (Edit & Hapus)</div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    // Jika sudah login, langsung arahkan ke index.html
+    const existingSession = JSON.parse(sessionStorage.getItem('pgn_auth_user') || 'null');
+    if (existingSession && existingSession.role) {
+      window.location.href = 'index.html';
+    }
+
+    const ACCOUNTS = {
+      user: { password: 'user123', role: 'user', displayName: 'User Operasional' },
+      admin: { password: 'admin123', role: 'admin', displayName: 'Administrator' }
+    };
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('username').value.trim().toLowerCase();
+      const p = document.getElementById('password').value;
+      const errBox = document.getElementById('login-error');
+      const errMsg = document.getElementById('login-error-msg');
+
+      const acc = ACCOUNTS[u];
+      if (!acc || acc.password !== p) {
+        errMsg.textContent = 'Username atau password tidak sesuai.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      sessionStorage.setItem('pgn_auth_user', JSON.stringify({
+        username: u,
+        role: acc.role,
+        displayName: acc.displayName,
+        loginAt: new Date().toISOString()
+      }));
+
+      window.location.href = 'index.html';
+    }
+  </script>
+</body>
+</html>
